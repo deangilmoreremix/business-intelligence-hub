@@ -29,7 +29,7 @@ interface DealState {
   setError: (error: string | null) => void;
 }
 
-export const useDealStore = create<DealState>((set, get) => ({
+export const useDealStore = create<DealState>()((set, get) => ({
   deals: {},
   isLoading: false,
   error: null,
@@ -58,7 +58,7 @@ export const useDealStore = create<DealState>((set, get) => ({
       set({ isLoading: true, error: null });
       
       const { data, error } = await supabase
-        .from('deals')
+        .from('bi_deals')
         .select(`
           *,
           contact:contacts(id, first_name, last_name, email)

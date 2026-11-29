@@ -1,5 +1,9 @@
+import { runAIAnalysis } from '../../lib/aiBus';
+import { mock } from '../../lib/mockData';
+import { MovableSections } from '../movable/MovableSections';
+import { usePageArrange } from '../movable/usePageArrange';
 import React, { useState } from 'react';
-import { ArrowLeft, CheckSquare, Clock, AlertCircle, Zap, Calendar, Target } from 'lucide-react';
+import { ArrowLeft, CheckSquare, AlertCircle, Zap, Calendar, Target } from 'lucide-react';
 import { ModernButton } from '../ui/ModernButton';
 import { GlassCard } from '../ui/GlassCard';
 import { AIChart } from '../AIChart';
@@ -9,21 +13,22 @@ import { teamMembers } from '../../data/teamMembers';
 import { AIAnalysisSection } from '../ai/AIAnalysisSection';
 
 interface SmartFollowupsProps {
-  onBack: () => void;
+  onBack?: () => void;
 }
 
 export const SmartFollowups: React.FC<SmartFollowupsProps> = ({ onBack }) => {
+  const arrange = usePageArrange();
   const [isOptimizing, setIsOptimizing] = useState(false);
   const [selectedPriority, setSelectedPriority] = useState('all');
 
-  const followupMetrics = [
+  const followupMetrics = mock([
     { label: "Pending Follow-ups", value: "247", change: "-8%", trend: "up" as const },
     { label: "Completion Rate", value: "84%", change: "+6%", trend: "up" as const },
     { label: "Avg Response Time", value: "2.3h", change: "-45m", trend: "up" as const },
     { label: "Success Rate", value: "67%", change: "+12%", trend: "up" as const }
-  ];
+  ]);
 
-  const smartFollowups = [
+  const smartFollowups = mock([
     {
       id: 1,
       contact: "Acme Corporation",
@@ -60,11 +65,11 @@ export const SmartFollowups: React.FC<SmartFollowupsProps> = ({ onBack }) => {
       dealValue: "$340K",
       lastActivity: "5 days ago"
     }
-  ];
+  ]);
 
   const optimizeFollowups = async () => {
     setIsOptimizing(true);
-    await new Promise(resolve => setTimeout(resolve, 2500));
+    await runAIAnalysis('smart-followups');
     setIsOptimizing(false);
   };
 
@@ -82,7 +87,7 @@ export const SmartFollowups: React.FC<SmartFollowupsProps> = ({ onBack }) => {
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="flex items-center gap-4 mb-8">
-          <ModernButton variant="ghost" onClick={onBack} className="p-2">
+          <ModernButton variant="ghost" onClick={onBack} className="p-2" ariaLabel="Back">
             <ArrowLeft className="w-5 h-5" />
           </ModernButton>
           <div className="flex-1">
@@ -95,7 +100,10 @@ export const SmartFollowups: React.FC<SmartFollowupsProps> = ({ onBack }) => {
               Optimize Schedule
             </ModernButton>
           </div>
-        </div>
+        {arrange.button}
+          </div>
+
+        <MovableSections pageKey={arrange.pageKey} arranging={arrange.arranging}>
 
         {/* AI Analysis Section */}
         <AIAnalysisSection
@@ -104,7 +112,7 @@ export const SmartFollowups: React.FC<SmartFollowupsProps> = ({ onBack }) => {
           title="AI Follow-up Optimization"
           description="Get AI recommendations for follow-up timing and content optimization"
           className="mb-8"
-          defaultProvider="gpt-5"
+          defaultProvider="openai-deep"
         />
 
         {/* AI Processing */}
@@ -156,7 +164,7 @@ export const SmartFollowups: React.FC<SmartFollowupsProps> = ({ onBack }) => {
           
           {smartFollowups
             .filter(followup => selectedPriority === 'all' || followup.priority === selectedPriority)
-            .map((followup, index) => {
+            .map((followup) => {
               const assignedMember = teamMembers.find(m => m.name === followup.assignee);
               
               return (
@@ -207,7 +215,7 @@ export const SmartFollowups: React.FC<SmartFollowupsProps> = ({ onBack }) => {
                       {assignedMember && (
                         <>
                           <Avatar 
-                            name={assignedMember.name} 
+                            alt={assignedMember.name} fallback={assignedMember.name} 
                             status={assignedMember.status}
                             size="sm"
                           />
@@ -246,7 +254,7 @@ export const SmartFollowups: React.FC<SmartFollowupsProps> = ({ onBack }) => {
           </div>
           
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {teamMembers.map((member, index) => {
+            {teamMembers.map((member) => {
               const completionRate = Math.floor(Math.random() * 20) + 75;
               const responseRate = Math.floor(Math.random() * 25) + 65;
               const pending = Math.floor(Math.random() * 15) + 5;
@@ -255,7 +263,7 @@ export const SmartFollowups: React.FC<SmartFollowupsProps> = ({ onBack }) => {
                 <div key={member.id} className="p-4 border border-gray-200 rounded-lg">
                   <div className="flex items-center gap-3 mb-4">
                     <Avatar 
-                      name={member.name} 
+                      alt={member.name} fallback={member.name} 
                       status={member.status}
                       size="md"
                     />
@@ -297,7 +305,8 @@ export const SmartFollowups: React.FC<SmartFollowupsProps> = ({ onBack }) => {
             })}
           </div>
         </GlassCard>
-      </div>
+      </MovableSections>
+        </div>
     </div>
 
   );

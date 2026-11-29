@@ -1,35 +1,38 @@
+import { runAIAnalysis } from '../../lib/aiBus';
+import { mock } from '../../lib/mockData';
 import React, { useState } from 'react';
-import { Users, TrendingDown, AlertTriangle, Target, Zap, Shield } from 'lucide-react';
+import { Users, Target, Zap, Shield } from 'lucide-react';
 import { PageWrapper } from '../layout/PageWrapper';
 import { Section } from '../ui/Section';
 import KPICard from '../ui/KPICard';
 import { ModernButton } from '../ui/ModernButton';
+import { AIAnalysisSection } from '../ai/AIAnalysisSection';
 import { AIProcessingIndicator } from '../ui/AIProcessingIndicator';
 
 interface CompetitorInsightsProps {
-  onBack: () => void;
+  onBack?: () => void;
 }
 
 export const CompetitorInsights: React.FC<CompetitorInsightsProps> = ({ onBack }) => {
   const [selectedCompetitor, setSelectedCompetitor] = useState('all');
   const [isAnalyzing, setIsAnalyzing] = useState(false);
 
-  const competitorMetrics = [
+  const competitorMetrics = mock([
     { title: "Competitive Deals", value: "34", change: 8, trend: "down" as const, color: "warning" as const },
     { title: "Win Rate vs Competition", value: "67%", change: 12, trend: "up" as const, color: "success" as const },
     { title: "Avg Deal Size", value: "$89K", change: -5, trend: "down" as const, color: "danger" as const },
     { title: "Competitive Threat Level", value: "Medium", change: 0, trend: "up" as const, color: "warning" as const }
-  ];
+  ]);
 
-  const competitors = [
+  const competitors = mock([
     { name: "CompetitorA", deals: 18, winRate: 45, avgDeal: "$75K", threat: "High" },
     { name: "CompetitorB", deals: 12, winRate: 32, avgDeal: "$65K", threat: "Medium" },
     { name: "CompetitorC", deals: 8, winRate: 28, avgDeal: "$55K", threat: "Low" }
-  ];
+  ]);
 
   const runCompetitiveAnalysis = async () => {
     setIsAnalyzing(true);
-    await new Promise(resolve => setTimeout(resolve, 3000));
+    await runAIAnalysis('competitor-insights');
     setIsAnalyzing(false);
   };
 
@@ -60,6 +63,14 @@ export const CompetitorInsights: React.FC<CompetitorInsightsProps> = ({ onBack }
       appTheme="red"
       headerActions={headerActions}
     >
+      <AIAnalysisSection
+        appId="competitor-insights"
+        analysisType="pipeline"
+        title="AI Competitor Insights Analysis"
+        description="Market intelligence and competitive analysis dashboard."
+        className="mb-8"
+      />
+
       <div className="mb-6">
         <AIProcessingIndicator 
           isProcessing={isAnalyzing} 

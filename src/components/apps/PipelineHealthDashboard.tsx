@@ -1,6 +1,11 @@
+import { runAIAnalysis } from '../../lib/aiBus';
+import { mock } from '../../lib/mockData';
+import { MovableSections } from '../movable/MovableSections';
+import { usePageArrange } from '../movable/usePageArrange';
 import React, { useState, useEffect } from 'react';
-import { ArrowLeft, TrendingUp, AlertTriangle, Target, Users, DollarSign, Clock } from 'lucide-react';
+import { ArrowLeft, TrendingUp, AlertTriangle, Target, Users } from 'lucide-react';
 import { ModernButton } from '../ui/ModernButton';
+import { AIAnalysisSection } from '../ai/AIAnalysisSection';
 import { GlassCard } from '../ui/GlassCard';
 import { AIChart } from '../AIChart';
 import { Avatar } from '../ui/Avatar';
@@ -8,10 +13,11 @@ import { AIProcessingIndicator } from '../ui/AIProcessingIndicator';
 import { teamMembers } from '../../data/teamMembers';
 
 interface PipelineHealthDashboardProps {
-  onBack: () => void;
+  onBack?: () => void;
 }
 
 export const PipelineHealthDashboard: React.FC<PipelineHealthDashboardProps> = ({ onBack }) => {
+  const arrange = usePageArrange();
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [healthScore, setHealthScore] = useState(0);
   const [selectedPeriod, setSelectedPeriod] = useState('30d');
@@ -23,25 +29,25 @@ export const PipelineHealthDashboard: React.FC<PipelineHealthDashboardProps> = (
 
   const runHealthAnalysis = async () => {
     setIsAnalyzing(true);
-    await new Promise(resolve => setTimeout(resolve, 3000));
-    setHealthScore(89);
+    const aiResult = await runAIAnalysis('pipeline-health');
+    if (aiResult) setHealthScore(Math.round(aiResult.confidence));
     setIsAnalyzing(false);
   };
 
-  const healthMetrics = [
+  const healthMetrics = mock([
     { label: "Overall Health Score", value: `${healthScore}%`, change: "+3%", trend: "up" as const },
     { label: "Pipeline Velocity", value: "23.5 days", change: "-2.1 days", trend: "up" as const },
     { label: "Conversion Rate", value: "18.7%", change: "+1.4%", trend: "up" as const },
     { label: "Revenue at Risk", value: "$245K", change: "-15%", trend: "up" as const }
-  ];
+  ]);
 
-  const stageHealth = [
+  const stageHealth = mock([
     { stage: "Lead", health: 92, deals: 156, value: "$780K", issues: 2 },
     { stage: "Qualified", health: 87, deals: 89, value: "$890K", issues: 5 },
     { stage: "Proposal", health: 74, deals: 45, value: "$670K", issues: 8 },
     { stage: "Negotiation", health: 68, deals: 23, value: "$450K", issues: 12 },
     { stage: "Closing", health: 85, deals: 15, value: "$340K", issues: 3 }
-  ];
+  ]);
 
   const getHealthColor = (health: number) => {
     if (health >= 80) return 'text-green-600 bg-green-100';
@@ -54,7 +60,7 @@ export const PipelineHealthDashboard: React.FC<PipelineHealthDashboardProps> = (
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="flex items-center gap-4 mb-8">
-          <ModernButton variant="ghost" onClick={onBack} className="p-2">
+          <ModernButton variant="ghost" onClick={onBack} className="p-2" ariaLabel="Back">
             <ArrowLeft className="w-5 h-5" />
           </ModernButton>
           <div className="flex-1">
@@ -76,7 +82,18 @@ export const PipelineHealthDashboard: React.FC<PipelineHealthDashboardProps> = (
               Analyze Health
             </ModernButton>
           </div>
-        </div>
+        {arrange.button}
+          </div>
+
+        <MovableSections pageKey={arrange.pageKey} arranging={arrange.arranging}>
+        <AIAnalysisSection
+          appId="pipeline-health"
+          analysisType="pipeline"
+          title="AI Pipeline Health Dashboard Analysis"
+          description="Comprehensive health analysis of your sales pipeline."
+          className="mb-8"
+        />
+
 
         {/* AI Processing */}
         <div className="mb-6">
@@ -172,11 +189,11 @@ export const PipelineHealthDashboard: React.FC<PipelineHealthDashboardProps> = (
             </div>
             
             <div className="space-y-4">
-              {teamMembers.slice(0, 5).map((member, index) => (
+              {teamMembers.slice(0, 5).map((member) => (
                 <div key={member.id} className="flex items-center justify-between p-3 border border-gray-200 rounded-lg">
                   <div className="flex items-center gap-3">
                     <Avatar 
-                      name={member.name} 
+                      alt={member.name} fallback={member.name} 
                       status={member.status}
                       size="md"
                     />
@@ -243,7 +260,8 @@ export const PipelineHealthDashboard: React.FC<PipelineHealthDashboardProps> = (
             </div>
           </div>
         </GlassCard>
-      </div>
+      </MovableSections>
+        </div>
     </div>
   );
 };

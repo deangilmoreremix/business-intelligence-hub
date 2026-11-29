@@ -1,5 +1,5 @@
-import React from 'react';
-import { useParams } from 'react-router-dom';
+import React, { Suspense, lazy } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
 import { PipelineIntelligence } from './apps/PipelineIntelligence';
 import { DealRiskMonitor } from './apps/DealRiskMonitor';
 import { SmartConversionInsights } from './apps/SmartConversionInsights';
@@ -35,8 +35,14 @@ import { ConversionAnalytics } from './apps/ConversionAnalytics';
 import { LiveKPIMonitor } from './apps/LiveKPIMonitor';
 import { ActivityDashboard } from './apps/ActivityDashboard';
 import { TrendIntelligence } from './apps/TrendIntelligence';
+import { ContactsHub } from './contacts/ContactsHub';
+
+import { TeamMembersPage } from './people/TeamMembersPage';
 import { ComingSoonPage } from './ComingSoonPage';
 import { aiApps } from '../data/aiApps';
+
+// Heavy (vendored Twenty widgets + charts): loaded on demand so the main bundle stays small.
+const DashboardBuilder = lazy(() => import('./dashboard-builder/DashboardBuilder').then(m => ({ default: m.DashboardBuilder })));
 
 // Component mapping for all AI applications
 const appComponents: Record<string, React.ComponentType<{ onBack?: () => void }>> = {
@@ -74,11 +80,15 @@ const appComponents: Record<string, React.ComponentType<{ onBack?: () => void }>
   'conversion-analytics': ConversionAnalytics,
   'live-kpi-monitor': LiveKPIMonitor,
   'activity-dashboard': ActivityDashboard,
-  'trend-intelligence': TrendIntelligence
+  'trend-intelligence': TrendIntelligence,
+  'contacts-hub': ContactsHub,
+  'team-members': TeamMembersPage,
+  'dashboard-builder': DashboardBuilder
 };
 
 export const AppRoute: React.FC = () => {
   const { appId } = useParams<{ appId: string }>();
+  const navigate = useNavigate();
   
   if (!appId) {
     return <ComingSoonPage />;
@@ -88,7 +98,11 @@ export const AppRoute: React.FC = () => {
   const AppComponent = appComponents[appId];
   
   if (AppComponent) {
-    return <AppComponent />;
+    return (
+      <Suspense fallback={<div className="p-8 text-center text-gray-500">Loading…</div>}>
+        <AppComponent onBack={() => navigate('/')} />
+      </Suspense>
+    );
   }
 
   // Check if it's a valid app from aiApps but no component yet

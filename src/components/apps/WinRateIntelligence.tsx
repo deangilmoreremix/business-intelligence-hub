@@ -1,37 +1,40 @@
+import { runAIAnalysis } from '../../lib/aiBus';
+import { mock } from '../../lib/mockData';
 import React, { useState } from 'react';
 import { Award, TrendingUp, Users, Target, Zap, BarChart3 } from 'lucide-react';
 import { PageWrapper } from '../layout/PageWrapper';
 import { Section } from '../ui/Section';
 import KPICard from '../ui/KPICard';
 import { ModernButton } from '../ui/ModernButton';
+import { AIAnalysisSection } from '../ai/AIAnalysisSection';
 import { Avatar } from '../ui/Avatar';
 import { AIProcessingIndicator } from '../ui/AIProcessingIndicator';
 import { teamMembers } from '../../data/teamMembers';
 
 interface WinRateIntelligenceProps {
-  onBack: () => void;
+  onBack?: () => void;
 }
 
 export const WinRateIntelligence: React.FC<WinRateIntelligenceProps> = ({ onBack }) => {
   const [selectedSegment, setSelectedSegment] = useState('all');
   const [isAnalyzing, setIsAnalyzing] = useState(false);
 
-  const winRateMetrics = [
+  const winRateMetrics = mock([
     { title: "Overall Win Rate", value: "67.3%", change: 5.2, trend: "up" as const, color: "success" as const },
     { title: "Avg Deal Cycle", value: "28 days", change: -3.5, trend: "up" as const, color: "primary" as const },
     { title: "Top Performer", value: "Sarah J.", change: 12.8, trend: "up" as const, color: "primary" as const },
     { title: "Win Rate Trend", value: "↗ +8.4%", change: 8.4, trend: "up" as const, color: "success" as const }
-  ];
+  ]);
 
-  const segmentAnalysis = [
+  const segmentAnalysis = mock([
     { segment: "Enterprise", winRate: 78, deals: 45, revenue: "$1.2M", trend: "up" },
     { segment: "Mid-Market", winRate: 65, deals: 89, revenue: "$890K", trend: "up" },
     { segment: "SMB", winRate: 52, deals: 156, revenue: "$340K", trend: "down" }
-  ];
+  ]);
 
   const runWinRateAnalysis = async () => {
     setIsAnalyzing(true);
-    await new Promise(resolve => setTimeout(resolve, 3000));
+    await runAIAnalysis('win-rate-intelligence');
     setIsAnalyzing(false);
   };
 
@@ -59,9 +62,16 @@ export const WinRateIntelligence: React.FC<WinRateIntelligenceProps> = ({ onBack
       title="Win Rate Intelligence"
       description="Advanced win rate analysis and optimization insights"
       onBack={onBack}
-      backgroundGradient="from-emerald-50 via-white to-blue-50"
       headerActions={headerActions}
     >
+      <AIAnalysisSection
+        appId="win-rate-intelligence"
+        analysisType="pipeline"
+        title="AI Win Rate Intelligence Analysis"
+        description="Analyze win rates and identify factors that drive success."
+        className="mb-8"
+      />
+
       {/* AI Processing Indicator */}
       <div className="mb-6">
         <AIProcessingIndicator 
@@ -137,7 +147,7 @@ export const WinRateIntelligence: React.FC<WinRateIntelligenceProps> = ({ onBack
           icon={<Users className="w-6 h-6 text-purple-600" />}
         >
           <div className="space-y-4">
-            {teamMembers.map((member, index) => {
+            {teamMembers.map((member) => {
               const winRate = Math.floor(Math.random() * 30) + 55;
               const deals = Math.floor(Math.random() * 20) + 10;
               

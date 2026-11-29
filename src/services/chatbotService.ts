@@ -1,14 +1,20 @@
-import { supabase } from '../lib/supabase';
-import { openai, OPENAI_MODEL, isGPT5Model, getGPT5Config } from '../lib/openai';
-import { getAllKnowledge, searchKnowledge } from '../data/chatbotKnowledge';
+import { supabase, getSessionId } from '../lib/supabase';
+import { createResponse, OPENAI_FAST_MODEL } from '../lib/openai';
+import { searchKnowledge } from '../data/chatbotKnowledge';
 import { aiApps } from '../data/aiApps';
+
+export interface ChatMetadata {
+  relatedApps?: Array<{ id: string; title: string; description: string }>;
+  suggestions?: string[];
+  [key: string]: unknown;
+}
 
 export interface ChatMessage {
   id: string;
   role: 'user' | 'assistant' | 'system';
   content: string;
   timestamp: Date;
-  metadata?: Record<string, any>;
+  metadata?: ChatMetadata;
 }
 
 export interface ChatConversation {
@@ -18,7 +24,7 @@ export interface ChatConversation {
   context: {
     currentApp?: string;
     currentRoute?: string;
-    userPreferences?: Record<string, any>;
+    userPreferences?: Record<string, unknown>;
   };
   createdAt: Date;
   updatedAt: Date;
@@ -38,16 +44,10 @@ class ChatbotService {
   }
 
   private getOrCreateSessionId(): string {
-    let sessionId = localStorage.getItem('chatbot_session_id');
-    if (!sessionId) {
-      sessionId = `session_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
-      localStorage.setItem('chatbot_session_id', sessionId);
-    }
-    return sessionId;
+    return getSessionId();
   }
 
   private buildSystemPrompt(): string {
-    const knowledge = getAllKnowledge();
     const appsList = aiApps.map(app => `- ${app.title} (${app.category}): ${app.description}`).join('\n');
 
     return `You are an intelligent, helpful AI assistant for the Business Intelligence Hub application. Your role is to help users understand, navigate, and make the most of the platform.
@@ -143,7 +143,7 @@ Remember: Your goal is to make users successful with the platform by providing e
 
       const assistantMessage = await this.saveMessage(convId, 'assistant', aiResponse);
 
-      const suggestions = this.generateSuggestions(userMessage, context);
+      const suggestions = this.generateSuggestions(userMessage);
       const relatedApps = this.findRelatedApps(userMessage);
 
       await this.logUsageAnalytics(convId, 'message_sent', {
@@ -169,36 +169,32 @@ Remember: Your goal is to make users successful with the platform by providing e
 
   private async callOpenAIResponses(messages: Array<{ role: string; content: string }>): Promise<string> {
     try {
-      const requestConfig: any = {
-        model: OPENAI_MODEL,
-        input: messages,
-      };
+      const system = messages.filter(m => m.role === 'system').map(m => m.content).join('\n\n');
+      const input = messages
+        .filter(m => m.role !== 'system')
+        .map(m => ({ role: (m.role === 'assistant' ? 'assistant' : 'user') as 'user' | 'assistant', content: m.content }));
 
-      // Add GPT-5 specific parameters if using GPT-5 model
-      if (isGPT5Model(OPENAI_MODEL)) {
-        const gpt5Config = getGPT5Config('chatbot');
-        Object.assign(requestConfig, gpt5Config);
-      }
-
-      const response = await openai.responses.create(requestConfig);
-
-      const text = response.output
-        ?.map((p: any) =>
-          'content' in p
-            ? p.content?.map((c: any) => c.text || '').join('')
-            : ''
-        )
-        .join('') ?? '';
+      const text = await createResponse({
+        instructions: system || undefined,
+        input,
+        useCase: 'chatbot',
+        model: OPENAI_FAST_MODEL
+      });
 
       return text.trim() || "I'm here to help! Please ask me anything about the Business Intelligence Hub.";
-    } catch (error: any) {
+    } catch (error) {
       console.error('Error calling OpenAI Responses API:', error);
+      const status = (error as { status?: number })?.status;
 
-      if (error?.status === 401) {
+      if (status === 503) {
+        return "The AI assistant isn't configured yet. An administrator needs to set OPENAI_API_KEY for this site.";
+      }
+
+      if (status === 401) {
         return "I'm currently unable to process your request as the AI service authentication failed. Please check the API key configuration.";
       }
 
-      if (error?.status === 429) {
+      if (status === 429) {
         return "I'm experiencing high demand right now. Please try again in a moment.";
       }
 
@@ -252,7 +248,7 @@ Remember: Your goal is to make users successful with the platform by providing e
       }));
   }
 
-  private generateSuggestions(userMessage: string, context?: { currentApp?: string }): string[] {
+  private generateSuggestions(userMessage: string): string[] {
     const suggestions: string[] = [];
 
     if (userMessage.toLowerCase().includes('help') || userMessage.toLowerCase().includes('how')) {
@@ -281,7 +277,7 @@ Remember: Your goal is to make users successful with the platform by providing e
 
   private async createConversation(
     firstMessage: string,
-    context?: Record<string, any>
+    context?: Record<string, unknown>
   ): Promise<string> {
     const title = firstMessage.slice(0, 50) + (firstMessage.length > 50 ? '...' : '');
 
@@ -308,7 +304,7 @@ Remember: Your goal is to make users successful with the platform by providing e
     conversationId: string,
     role: 'user' | 'assistant' | 'system',
     content: string,
-    metadata?: Record<string, any>
+    metadata?: Record<string, unknown>
   ): Promise<string> {
     const { data, error } = await supabase
       .from('chatbot_messages')
@@ -396,7 +392,7 @@ Remember: Your goal is to make users successful with the platform by providing e
   private async logUsageAnalytics(
     conversationId: string,
     eventType: string,
-    metadata: Record<string, any>
+    metadata: Record<string, unknown>
   ): Promise<void> {
     try {
       await supabase

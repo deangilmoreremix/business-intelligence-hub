@@ -1,18 +1,20 @@
 import React, { useState } from 'react';
-import { ArrowLeft, Target, TrendingUp, Users, Lightbulb, Zap } from 'lucide-react';
+import { mock } from '../../lib/mockData';
+import { Target, TrendingUp, Users, Lightbulb, Zap } from 'lucide-react';
 import { ModernButton } from '../ui/ModernButton';
 import { GlassCard } from '../ui/GlassCard';
 import { AIChart } from '../AIChart';
 import { PageWrapper } from '../layout/PageWrapper';
+import { AIAnalysisSection } from '../ai/AIAnalysisSection';
 
 interface SmartConversionInsightsProps {
-  onBack: () => void;
+  onBack?: () => void;
 }
 
 export const SmartConversionInsights: React.FC<SmartConversionInsightsProps> = ({ onBack }) => {
   const [selectedSegment, setSelectedSegment] = useState('enterprise');
 
-  const conversionOpportunities = [
+  const conversionOpportunities = mock([
     {
       id: 1,
       title: "High-Value Enterprise Leads",
@@ -43,20 +45,20 @@ export const SmartConversionInsights: React.FC<SmartConversionInsightsProps> = (
       actionItems: ["Send pricing proposals", "Offer limited-time discounts", "Follow up calls"],
       priority: "medium"
     }
-  ];
+  ]);
 
-  const conversionMetrics = [
-    { label: "Conversion Rate", value: "23.8%", change: "+4.2%", trend: "up" },
-    { label: "Avg Time to Convert", value: "32 days", change: "-5 days", trend: "up" },
-    { label: "Revenue per Convert", value: "$28K", change: "+12%", trend: "up" },
-    { label: "Hot Prospects", value: "156", change: "+23", trend: "up" }
-  ];
+  const conversionMetrics = mock([
+    { label: "Conversion Rate", value: "23.8%", change: "+4.2%", trend: "up" as const },
+    { label: "Avg Time to Convert", value: "32 days", change: "-5 days", trend: "up" as const },
+    { label: "Revenue per Convert", value: "$28K", change: "+12%", trend: "up" as const },
+    { label: "Hot Prospects", value: "156", change: "+23", trend: "up" as const }
+  ]);
 
-  const segmentData = {
+  const segmentData = mock({
     enterprise: { rate: "73%", revenue: "$890K", prospects: 23 },
     midmarket: { rate: "65%", revenue: "$340K", prospects: 45 },
     smb: { rate: "45%", revenue: "$180K", prospects: 67 }
-  };
+  });
 
   return (
     <PageWrapper
@@ -65,6 +67,14 @@ export const SmartConversionInsights: React.FC<SmartConversionInsightsProps> = (
       onBack={onBack}
       appTheme="green"
     >
+      <AIAnalysisSection
+        appId="conversion-insights"
+        analysisType="pipeline"
+        title="AI Smart Conversion Insights Analysis"
+        description="Identify conversion opportunities with AI-driven recommendations."
+        className="mb-8"
+      />
+
       {/* Update all text colors for dark mode */}
         {/* Conversion Metrics */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
@@ -125,7 +135,7 @@ export const SmartConversionInsights: React.FC<SmartConversionInsightsProps> = (
             <h2 className="text-xl font-semibold text-gray-900">Top Conversion Opportunities</h2>
           </div>
           
-          {conversionOpportunities.map((opportunity, index) => (
+          {conversionOpportunities.map((opportunity) => (
             <GlassCard key={opportunity.id} className="animate-slide-in">
               <div className="flex items-start justify-between mb-4">
                 <div className="flex items-center gap-4">

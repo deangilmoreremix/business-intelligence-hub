@@ -1,34 +1,33 @@
+import { AIAnalysisSection } from '../ai/AIAnalysisSection';
+import { mock } from '../../lib/mockData';
 import React, { useState } from 'react';
-import { Activity, Target, TrendingUp, Clock, BarChart3, Zap } from 'lucide-react';
+import { Activity, Target, BarChart3, Zap } from 'lucide-react';
 import { PageWrapper } from '../layout/PageWrapper';
 import { Section } from '../ui/Section';
 import KPICard from '../ui/KPICard';
-import { ModernButton } from '../ui/ModernButton';
-import { Avatar } from '../ui/Avatar';
-import { teamMembers } from '../../data/teamMembers';
 
 interface TaskImpactAnalyticsProps {
-  onBack: () => void;
+  onBack?: () => void;
 }
 
 export const TaskImpactAnalytics: React.FC<TaskImpactAnalyticsProps> = ({ onBack }) => {
   const [timeRange, setTimeRange] = useState('30d');
 
-  const impactMetrics = [
+  const impactMetrics = mock([
     { title: "High Impact Tasks", value: "156", change: 23.4, trend: "up" as const, color: "success" as const },
     { title: "Productivity Score", value: "87%", change: 12.1, trend: "up" as const, color: "primary" as const },
     { title: "Value Generated", value: "$1.2M", change: 18.7, trend: "up" as const, color: "success" as const },
     { title: "Efficiency Gain", value: "+34%", change: 8.9, trend: "up" as const, color: "success" as const }
-  ];
+  ]);
 
-  const taskCategories = [
+  const taskCategories = mock([
     { category: "Deal Advancement", impact: 92, tasks: 45, value: "$450K" },
     { category: "Client Communication", impact: 78, tasks: 89, value: "$230K" },
     { category: "Proposal Creation", impact: 85, tasks: 32, value: "$320K" },
     { category: "Follow-up Activities", impact: 71, tasks: 67, value: "$180K" }
-  ];
+  ]);
 
-  const impactAnalysis = [
+  const impactAnalysis = mock([
     {
       task: "Enterprise Deal Negotiations",
       impact: 95,
@@ -53,7 +52,7 @@ export const TaskImpactAnalytics: React.FC<TaskImpactAnalyticsProps> = ({ onBack
       revenue: "$150K",
       status: "medium-impact"
     }
-  ];
+  ]);
 
   const getImpactColor = (impact: number) => {
     if (impact >= 85) return 'text-green-600 bg-green-100';
@@ -79,6 +78,14 @@ export const TaskImpactAnalytics: React.FC<TaskImpactAnalyticsProps> = ({ onBack
         </select>
       }
     >
+      <AIAnalysisSection
+        appId="task-impact-analytics"
+        analysisType="task"
+        title="AI Task Impact Analytics Analysis"
+        description="Measure and analyze the impact of your activities."
+        className="mb-8"
+      />
+
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
         {impactMetrics.map((metric, index) => (
           <KPICard

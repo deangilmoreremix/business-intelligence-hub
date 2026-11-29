@@ -1,9 +1,11 @@
-import React, { useState, useEffect } from 'react';
-import { ArrowLeft, TrendingUp, Users, DollarSign, Clock, Zap, AlertCircle } from 'lucide-react';
+import React, { useState } from 'react';
+import { mock } from '../../lib/mockData';
+import { Zap, AlertCircle } from 'lucide-react';
 import { ModernButton } from '../ui/ModernButton';
 import { GlassCard } from '../ui/GlassCard';
 import { AIChart } from '../AIChart';
 import { PageWrapper } from '../layout/PageWrapper';
+import { runAIAnalysis } from '../../lib/aiBus';
 import { AIAnalysisSection } from '../ai/AIAnalysisSection';
 
 interface PipelineIntelligenceProps {
@@ -16,35 +18,27 @@ export const PipelineIntelligence: React.FC<PipelineIntelligenceProps> = ({ onBa
 
   const generateAIInsights = async () => {
     setLoading(true);
-    // Simulate AI processing
-    await new Promise(resolve => setTimeout(resolve, 2000));
+    const aiResult = await runAIAnalysis('pipeline-intelligence');
     
-    const insights = [
-      "Deals in Enterprise segment show 34% higher conversion probability",
-      "Q4 pipeline velocity has increased by 23% compared to Q3",
-      "Deals with 3+ stakeholders involved have 67% higher close rates",
-      "Geographic analysis shows untapped potential in West Coast market",
-      "AI recommends prioritizing deals worth $50K+ for maximum ROI"
-    ];
-    
+    const insights = (aiResult?.insights ?? []).map(i => `${i.title}: ${i.description}`);
     setAIInsights(insights);
     setLoading(false);
   };
 
-  const pipelineData = {
+  const pipelineData = mock({
     totalValue: "$2.4M",
     totalDeals: 847,
     avgDealSize: "$28,390",
     conversionRate: "23.8%",
     chartData: [65, 72, 68, 85, 92, 88, 95, 103, 97, 112, 108, 125]
-  };
+  });
 
-  const riskFactors = [
+  const riskFactors = mock([
     { factor: "Stagnant Deals (>30 days)", count: 23, risk: "high" },
     { factor: "Missing Key Information", count: 45, risk: "medium" },
     { factor: "Competitor Activity", count: 12, risk: "high" },
     { factor: "Budget Concerns", count: 18, risk: "medium" }
-  ];
+  ]);
 
   return (
     <PageWrapper
@@ -68,7 +62,7 @@ export const PipelineIntelligence: React.FC<PipelineIntelligenceProps> = ({ onBa
         title="AI Pipeline Analysis"
         description="Get AI-powered insights on your sales pipeline performance"
         className="mb-8"
-        defaultProvider="gpt-5"
+        defaultProvider="openai-deep"
       />
 
       {/* Key Metrics */}
@@ -188,7 +182,7 @@ export const PipelineIntelligence: React.FC<PipelineIntelligenceProps> = ({ onBa
             { stage: "Proposal", count: 89, value: "$690K", conversion: "78%" },
             { stage: "Negotiation", count: 45, value: "$450K", conversion: "82%" },
             { stage: "Closed Won", count: 23, value: "$340K", conversion: "100%" }
-          ].map((stage, index) => (
+          ].map((stage) => (
             <div key={stage.stage} className="p-4 bg-gradient-to-br from-blue-50 to-purple-50 dark:from-blue-900/30 dark:to-purple-900/30 rounded-lg">
               <h3 className="font-semibold text-gray-900 dark:text-gray-100 mb-2">{stage.stage}</h3>
               <div className="space-y-1">

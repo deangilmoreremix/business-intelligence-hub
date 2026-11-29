@@ -1,27 +1,29 @@
+import { runAIAnalysis } from '../../lib/aiBus';
+import { mock } from '../../lib/mockData';
 import React, { useState } from 'react';
-import { Mail, TrendingUp, Zap, Target, Clock, BarChart3 } from 'lucide-react';
+import { Mail, TrendingUp, Zap, Target, BarChart3 } from 'lucide-react';
 import { PageWrapper } from '../layout/PageWrapper';
 import { Section } from '../ui/Section';
 import KPICard from '../ui/KPICard';
 import { ModernButton } from '../ui/ModernButton';
+import { AIAnalysisSection } from '../ai/AIAnalysisSection';
 import { AIProcessingIndicator } from '../ui/AIProcessingIndicator';
 
 interface EmailOptimizerProps {
-  onBack: () => void;
+  onBack?: () => void;
 }
 
 export const EmailOptimizer: React.FC<EmailOptimizerProps> = ({ onBack }) => {
   const [isOptimizing, setIsOptimizing] = useState(false);
-  const [selectedMetric, setSelectedMetric] = useState('open-rate');
 
-  const emailMetrics = [
+  const emailMetrics = mock([
     { title: "Open Rate", value: "68.5%", change: 12.3, trend: "up" as const, color: "success" as const },
     { title: "Response Rate", value: "34.2%", change: 8.7, trend: "up" as const, color: "primary" as const },
     { title: "Click Through Rate", value: "12.8%", change: 15.2, trend: "up" as const, color: "success" as const },
     { title: "Avg Response Time", value: "2.3h", change: -18.5, trend: "up" as const, color: "success" as const }
-  ];
+  ]);
 
-  const emailInsights = [
+  const emailInsights = mock([
     {
       type: "Subject Line",
       current: "Quick follow-up on our conversation",
@@ -43,11 +45,11 @@ export const EmailOptimizer: React.FC<EmailOptimizerProps> = ({ onBack }) => {
       improvement: "+15% engagement",
       confidence: 85
     }
-  ];
+  ]);
 
   const runOptimization = async () => {
     setIsOptimizing(true);
-    await new Promise(resolve => setTimeout(resolve, 3000));
+    await runAIAnalysis('email-optimizer');
     setIsOptimizing(false);
   };
 
@@ -66,6 +68,14 @@ export const EmailOptimizer: React.FC<EmailOptimizerProps> = ({ onBack }) => {
       appTheme="blue"
       headerActions={headerActions}
     >
+      <AIAnalysisSection
+        appId="email-optimizer"
+        analysisType="communication"
+        title="AI Smart Email Optimizer Analysis"
+        description="AI-powered email response optimization and insights."
+        className="mb-8"
+      />
+
       <div className="mb-6">
         <AIProcessingIndicator 
           isProcessing={isOptimizing} 

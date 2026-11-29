@@ -1,31 +1,33 @@
 import React, { useState } from 'react';
+import { mock } from '../../lib/mockData';
 import { Heart, TrendingUp, MessageSquare, AlertCircle, Smile, Frown } from 'lucide-react';
 import { PageWrapper } from '../layout/PageWrapper';
 import { Section } from '../ui/Section';
 import KPICard from '../ui/KPICard';
 import { ModernButton } from '../ui/ModernButton';
+import { AIAnalysisSection } from '../ai/AIAnalysisSection';
 
 interface SentimentMonitorProps {
-  onBack: () => void;
+  onBack?: () => void;
 }
 
 export const SentimentMonitor: React.FC<SentimentMonitorProps> = ({ onBack }) => {
   const [timeRange, setTimeRange] = useState('7d');
 
-  const sentimentMetrics = [
+  const sentimentMetrics = mock([
     { title: "Overall Sentiment", value: "78%", change: 5.2, trend: "up" as const, color: "success" as const },
     { title: "Positive Interactions", value: "1,247", change: 12.8, trend: "up" as const, color: "success" as const },
     { title: "Sentiment Score", value: "8.2/10", change: 8.5, trend: "up" as const, color: "primary" as const },
     { title: "Response Satisfaction", value: "92%", change: 3.7, trend: "up" as const, color: "success" as const }
-  ];
+  ]);
 
-  const sentimentBreakdown = [
+  const sentimentBreakdown = mock([
     { sentiment: "Very Positive", count: 456, percentage: 38, color: "bg-green-500" },
     { sentiment: "Positive", count: 523, percentage: 43, color: "bg-blue-500" },
     { sentiment: "Neutral", count: 189, percentage: 16, color: "bg-gray-400" },
     { sentiment: "Negative", count: 28, percentage: 2, color: "bg-yellow-500" },
     { sentiment: "Very Negative", count: 12, percentage: 1, color: "bg-red-500" }
-  ];
+  ]);
 
   const recentAlerts = [
     {
@@ -86,6 +88,14 @@ export const SentimentMonitor: React.FC<SentimentMonitorProps> = ({ onBack }) =>
         </select>
       }
     >
+      <AIAnalysisSection
+        appId="sentiment-monitor"
+        analysisType="communication"
+        title="AI Sentiment Monitor Analysis"
+        description="Real-time sentiment analysis across all communications."
+        className="mb-8"
+      />
+
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
         {sentimentMetrics.map((metric, index) => (
           <KPICard

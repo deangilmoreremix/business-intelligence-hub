@@ -1,25 +1,30 @@
 import React, { useState } from 'react';
+import { mock } from '../../lib/mockData';
+import { MovableSections } from '../movable/MovableSections';
+import { usePageArrange } from '../movable/usePageArrange';
 import { ArrowLeft, FileText, TrendingUp, Users, DollarSign, Target, Download } from 'lucide-react';
 import { ModernButton } from '../ui/ModernButton';
+import { AIAnalysisSection } from '../ai/AIAnalysisSection';
 import { GlassCard } from '../ui/GlassCard';
 import { AIChart } from '../AIChart';
 import { Avatar } from '../ui/Avatar';
 import { teamMembers } from '../../data/teamMembers';
 
 interface PerformanceReportsProps {
-  onBack: () => void;
+  onBack?: () => void;
 }
 
 export const PerformanceReports: React.FC<PerformanceReportsProps> = ({ onBack }) => {
+  const arrange = usePageArrange();
   const [selectedReport, setSelectedReport] = useState('overview');
   const [timeRange, setTimeRange] = useState('30d');
 
-  const reportMetrics = [
+  const reportMetrics = mock([
     { label: "Total Revenue", value: "$2.4M", change: "+18%", trend: "up" as const },
     { label: "Deals Closed", value: "147", change: "+12%", trend: "up" as const },
     { label: "Team Performance", value: "89%", change: "+5%", trend: "up" as const },
     { label: "Goal Achievement", value: "94%", change: "+8%", trend: "up" as const }
-  ];
+  ]);
 
   const reportTypes = [
     { id: 'overview', name: 'Performance Overview', icon: FileText },
@@ -28,12 +33,12 @@ export const PerformanceReports: React.FC<PerformanceReportsProps> = ({ onBack }
     { id: 'goals', name: 'Goal Tracking', icon: Target }
   ];
 
-  const quarterlyData = [
+  const quarterlyData = mock([
     { quarter: "Q1 2024", revenue: "$1.8M", deals: 89, growth: "+15%" },
     { quarter: "Q2 2024", revenue: "$2.1M", deals: 102, growth: "+17%" },
     { quarter: "Q3 2024", revenue: "$2.4M", deals: 117, growth: "+14%" },
     { quarter: "Q4 2024", revenue: "$2.7M", deals: 128, growth: "+13%" }
-  ];
+  ]);
 
   const topPerformers = teamMembers.map(member => ({
     ...member,
@@ -52,7 +57,7 @@ export const PerformanceReports: React.FC<PerformanceReportsProps> = ({ onBack }
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="flex items-center gap-4 mb-8">
-          <ModernButton variant="ghost" onClick={onBack} className="p-2">
+          <ModernButton variant="ghost" onClick={onBack} className="p-2" ariaLabel="Back">
             <ArrowLeft className="w-5 h-5" />
           </ModernButton>
           <div className="flex-1">
@@ -75,7 +80,18 @@ export const PerformanceReports: React.FC<PerformanceReportsProps> = ({ onBack }
               Export Report
             </ModernButton>
           </div>
-        </div>
+        {arrange.button}
+          </div>
+
+        <MovableSections pageKey={arrange.pageKey} arranging={arrange.arranging}>
+        <AIAnalysisSection
+          appId="performance-reports"
+          analysisType="analytics"
+          title="AI Performance Reports Analysis"
+          description="Comprehensive performance analytics and reporting."
+          className="mb-8"
+        />
+
 
         {/* Report Type Selector */}
         <div className="flex gap-2 mb-8 overflow-x-auto">
@@ -198,7 +214,7 @@ export const PerformanceReports: React.FC<PerformanceReportsProps> = ({ onBack }
                 <div key={member.id} className="p-4 border border-gray-200 rounded-lg">
                   <div className="flex items-center gap-3 mb-4">
                     <Avatar 
-                      name={member.name} 
+                      alt={member.name} fallback={member.name} 
                       status={member.status}
                       size="md"
                     />
@@ -312,7 +328,8 @@ export const PerformanceReports: React.FC<PerformanceReportsProps> = ({ onBack }
             </div>
           </div>
         </GlassCard>
-      </div>
+      </MovableSections>
+        </div>
     </div>
   );
 };

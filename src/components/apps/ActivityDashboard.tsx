@@ -1,35 +1,36 @@
+import { AIAnalysisSection } from '../ai/AIAnalysisSection';
+import { mock } from '../../lib/mockData';
 import React, { useState } from 'react';
 import { Activity, Users, Clock, TrendingUp, Zap, BarChart3 } from 'lucide-react';
 import { PageWrapper } from '../layout/PageWrapper';
 import { Section } from '../ui/Section';
 import KPICard from '../ui/KPICard';
-import { ModernButton } from '../ui/ModernButton';
 import { Avatar } from '../ui/Avatar';
 import { teamMembers } from '../../data/teamMembers';
 
 interface ActivityDashboardProps {
-  onBack: () => void;
+  onBack?: () => void;
 }
 
 export const ActivityDashboard: React.FC<ActivityDashboardProps> = ({ onBack }) => {
   const [timeRange, setTimeRange] = useState('today');
   const [activityType, setActivityType] = useState('all');
 
-  const activityMetrics = [
+  const activityMetrics = mock([
     { title: "Total Activities", value: "2,847", change: 18.5, trend: "up" as const, color: "primary" as const },
     { title: "Team Productivity", value: "94%", change: 12.3, trend: "up" as const, color: "success" as const },
     { title: "Avg Response Time", value: "2.3h", change: -23.7, trend: "up" as const, color: "success" as const },
     { title: "Completion Rate", value: "87%", change: 8.9, trend: "up" as const, color: "success" as const }
-  ];
+  ]);
 
-  const activityTypes = [
+  const activityTypes = mock([
     { type: "Calls", count: 456, percentage: 35, avgDuration: "12.5 min", success: 89 },
     { type: "Emails", count: 892, percentage: 28, avgDuration: "3.2 min", success: 76 },
     { type: "Meetings", count: 234, percentage: 18, avgDuration: "45 min", success: 94 },
     { type: "Tasks", count: 567, percentage: 19, avgDuration: "25 min", success: 82 }
-  ];
+  ]);
 
-  const recentActivities = [
+  const recentActivities = mock([
     {
       id: 1,
       type: "Call",
@@ -70,9 +71,9 @@ export const ActivityDashboard: React.FC<ActivityDashboardProps> = ({ onBack }) 
       status: "completed",
       outcome: "Ready for signature"
     }
-  ];
+  ]);
 
-  const hourlyActivity = [
+  const hourlyActivity = mock([
     { hour: "9 AM", activities: 145, productivity: 78 },
     { hour: "10 AM", activities: 189, productivity: 89 },
     { hour: "11 AM", activities: 234, productivity: 92 },
@@ -81,7 +82,7 @@ export const ActivityDashboard: React.FC<ActivityDashboardProps> = ({ onBack }) 
     { hour: "2 PM", activities: 198, productivity: 88 },
     { hour: "3 PM", activities: 212, productivity: 91 },
     { hour: "4 PM", activities: 187, productivity: 85 }
-  ];
+  ]);
 
   const getActivityIcon = (type: string) => {
     switch (type) {
@@ -135,6 +136,14 @@ export const ActivityDashboard: React.FC<ActivityDashboardProps> = ({ onBack }) 
       appTheme="blue"
       headerActions={headerActions}
     >
+      <AIAnalysisSection
+        appId="activity-dashboard"
+        analysisType="analytics"
+        title="AI Activity Dashboard Analysis"
+        description="Comprehensive activity metrics and trends."
+        className="mb-8"
+      />
+
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
         {activityMetrics.map((metric, index) => (
           <KPICard
@@ -225,7 +234,7 @@ export const ActivityDashboard: React.FC<ActivityDashboardProps> = ({ onBack }) 
           icon={<TrendingUp className="w-6 h-6 text-purple-600" />}
         >
           <div className="space-y-4">
-            {recentActivities.map((activity, index) => {
+            {recentActivities.map((activity) => {
               const user = teamMembers.find(m => m.name === activity.user);
               
               return (

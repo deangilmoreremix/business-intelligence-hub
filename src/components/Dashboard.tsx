@@ -3,15 +3,12 @@ import { useNavigate } from 'react-router-dom';
 import { Search, Filter, Grid2x2 as Grid, List } from 'lucide-react';
 import { AppCard } from './AppCard';
 import { DarkModeToggle } from './ui/DarkModeToggle';
-import { ModernButton } from './ui/ModernButton';
 import { aiApps } from '../data/aiApps';
 import KPICards from './dashboard/KPICards';
 import { cn } from '../lib/utils';
 import { useTheme } from '../contexts/ThemeContext';
 import { useWalkthrough } from '../contexts/WalkthroughContext';
 
-import { SupabaseStatus } from './ui/SupabaseStatus';
-import { CRMConnectionStatus } from './ui/CRMConnectionStatus';
 import { CRMSetupModal } from './ui/CRMSetupModal';
 import { NavigationBar } from './ui/NavigationBar';
 import { AIAnalyticsDashboard } from './dashboard/AIAnalyticsDashboard';
@@ -19,6 +16,9 @@ import { Tooltip } from './ui/Tooltip';
 import { tooltipContent } from '../data/tooltipContent';
 import { FloatingHelpButton } from './ui/FloatingHelpButton';
 import { HelpCenter } from './ui/HelpCenter';
+import { SortableGrid } from './movable/SortableGrid';
+import { useStoredOrder } from './movable/useStoredOrder';
+import { isMockDataEnabled, setMockDataEnabled } from '../lib/mockData';
 
 export const Dashboard: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
@@ -48,6 +48,10 @@ export const Dashboard: React.FC = () => {
     return matchesSearch && matchesCategory;
   });
 
+  const { ordered: orderedIds, move: moveApp } = useStoredOrder('home-app-cards', aiApps.map(a => a.id));
+  const orderedApps = orderedIds.map(id => aiApps.find(a => a.id === id)!).filter(Boolean);
+  const visibleApps = orderedApps.filter(app => filteredApps.includes(app));
+
   return (
     <div className={cn(
       "min-h-screen p-6 transition-colors duration-300",
@@ -68,6 +72,22 @@ export const Dashboard: React.FC = () => {
           </div>
           <div className="flex items-center gap-4">
             <NavigationBar showLabels={false} />
+            <button
+              type="button"
+              data-testid="mock-data-toggle"
+              className="btn-solid px-3 py-2 rounded-lg text-sm border border-gray-300"
+              onClick={() => {
+                if (isMockDataEnabled()) {
+                  if (!window.confirm('Hide all demo data? Pages will show empty states. Your real contacts, deals and uploads are not touched, and you can restore the demo data any time.')) return;
+                  setMockDataEnabled(false);
+                } else {
+                  setMockDataEnabled(true);
+                }
+                window.location.reload();
+              }}
+            >
+              {isMockDataEnabled() ? 'Delete mock data' : 'Restore demo data'}
+            </button>
             <div data-tour="dark-mode-toggle">
               <DarkModeToggle />
             </div>
@@ -137,6 +157,8 @@ export const Dashboard: React.FC = () => {
               <Tooltip content={tooltipContent.dashboard.gridView} position="bottom">
                 <button
                   onClick={() => setViewMode('grid')}
+                  aria-label="Grid view"
+                  aria-pressed={viewMode === 'grid'}
                   className={cn(
                     'p-2 rounded transition-all duration-200',
                     viewMode === 'grid'
@@ -150,6 +172,8 @@ export const Dashboard: React.FC = () => {
               <Tooltip content={tooltipContent.dashboard.listView} position="bottom">
                 <button
                   onClick={() => setViewMode('list')}
+                  aria-label="List view"
+                  aria-pressed={viewMode === 'list'}
                   className={cn(
                     'p-2 rounded transition-all duration-200',
                     viewMode === 'list'
@@ -165,13 +189,17 @@ export const Dashboard: React.FC = () => {
         </div>
 
         {/* Apps Grid */}
-        <div className={`grid gap-6 ${
-          viewMode === 'grid' 
-            ? 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3' 
-            : 'grid-cols-1'
-        }`}>
-          {filteredApps.map((app, index) => (
-            <div key={app.id} style={{ animationDelay: `${index * 0.05}s` }} data-tour={index === 0 ? 'app-card-first' : undefined}>
+        <SortableGrid
+          groupId="home-app-cards"
+          items={visibleApps}
+          onMove={moveApp}
+          className={`grid gap-6 ${
+            viewMode === 'grid'
+              ? 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3'
+              : 'grid-cols-1'
+          }`}
+          renderItem={(app, index) => (
+            <div style={{ animationDelay: `${index * 0.05}s` }} data-tour={index === 0 ? 'app-card-first' : undefined}>
               <AppCard
                 title={app.title}
                 description={app.description}
@@ -181,8 +209,8 @@ export const Dashboard: React.FC = () => {
                 appId={app.id}
               />
             </div>
-          ))}
-        </div>
+          )}
+        />
 
         {filteredApps.length === 0 && (
           <div className="text-center py-12">

@@ -1,6 +1,14 @@
 import React from 'react';
 import { Loader2 } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { cn } from '../../lib/utils';
+
+// Default destination for buttons that were given no handler, chosen from the label (existing routes only).
+const defaultRoute = (label: string): string | null => {
+  if (/take action|start campaign|implement|prepare|optimi[sz]|schedule|reschedule|execute|send |force sync|analy[sz]e process|create automation/i.test(label)) return '/app/automation-hub';
+  if (/view (details|prospects)|more details|^details$|contacts?/i.test(label)) return '/app/contacts-hub';
+  return null;
+};
 
 interface ModernButtonProps {
   children: React.ReactNode;
@@ -10,6 +18,8 @@ interface ModernButtonProps {
   disabled?: boolean;
   onClick?: () => void;
   className?: string;
+  /** Accessible name for icon-only buttons. */
+  ariaLabel?: string;
 }
 
 export const ModernButton: React.FC<ModernButtonProps> = ({
@@ -19,8 +29,12 @@ export const ModernButton: React.FC<ModernButtonProps> = ({
   loading = false,
   disabled = false,
   onClick,
-  className = ''
+  className = '',
+  ariaLabel
 }) => {
+  const navigate = useNavigate();
+  const label = typeof children === 'string' ? children : '';
+  const handleClick = onClick ?? (() => { const to = defaultRoute(label); if (to) navigate(to); });
   const getVariantClass = () => {
     switch (variant) {
       case 'glass':
@@ -49,7 +63,8 @@ export const ModernButton: React.FC<ModernButtonProps> = ({
 
   return (
     <button
-      onClick={onClick}
+      onClick={handleClick}
+      aria-label={ariaLabel}
       disabled={disabled || loading}
       className={cn(
         getVariantClass(),

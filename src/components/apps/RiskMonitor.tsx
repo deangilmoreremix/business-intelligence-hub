@@ -1,34 +1,36 @@
 import React, { useState } from 'react';
-import { Shield, AlertTriangle, Clock, TrendingDown, Zap, Target } from 'lucide-react';
+import { mock } from '../../lib/mockData';
+import { Shield, AlertTriangle, Clock, TrendingDown, Target } from 'lucide-react';
 import { PageWrapper } from '../layout/PageWrapper';
 import { Section } from '../ui/Section';
 import KPICard from '../ui/KPICard';
 import { ModernButton } from '../ui/ModernButton';
+import { AIAnalysisSection } from '../ai/AIAnalysisSection';
 import { Avatar } from '../ui/Avatar';
 import { teamMembers } from '../../data/teamMembers';
 
 interface RiskMonitorProps {
-  onBack: () => void;
+  onBack?: () => void;
 }
 
 export const RiskMonitor: React.FC<RiskMonitorProps> = ({ onBack }) => {
   const [alertLevel, setAlertLevel] = useState('all');
 
-  const riskMetrics = [
+  const riskMetrics = mock([
     { title: "Critical Risks", value: "12", change: -25.3, trend: "up" as const, color: "danger" as const },
     { title: "Overdue Tasks", value: "34", change: -18.7, trend: "up" as const, color: "warning" as const },
     { title: "Risk Score", value: "7.2/10", change: 12.5, trend: "down" as const, color: "warning" as const },
     { title: "Mitigation Rate", value: "78%", change: 15.2, trend: "up" as const, color: "success" as const }
-  ];
+  ]);
 
-  const riskCategories = [
+  const riskCategories = mock([
     { type: "Deadline Risk", count: 23, severity: "High", trend: "increasing" },
     { type: "Resource Risk", count: 15, severity: "Medium", trend: "stable" },
     { type: "Quality Risk", count: 8, severity: "High", trend: "decreasing" },
     { type: "Budget Risk", count: 12, severity: "Medium", trend: "stable" }
-  ];
+  ]);
 
-  const criticalTasks = [
+  const criticalTasks = mock([
     {
       id: 1,
       title: "Enterprise Contract Review",
@@ -59,7 +61,7 @@ export const RiskMonitor: React.FC<RiskMonitorProps> = ({ onBack }) => {
       impact: "Client Relationship",
       mitigation: "Schedule emergency meeting"
     }
-  ];
+  ]);
 
   const getRiskColor = (level: string) => {
     switch (level) {
@@ -98,6 +100,14 @@ export const RiskMonitor: React.FC<RiskMonitorProps> = ({ onBack }) => {
         </select>
       }
     >
+      <AIAnalysisSection
+        appId="risk-monitor"
+        analysisType="task"
+        title="AI Risk Monitor Analysis"
+        description="Deadline risk assessment and mitigation strategies."
+        className="mb-8"
+      />
+
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
         {riskMetrics.map((metric, index) => (
           <KPICard
@@ -152,7 +162,7 @@ export const RiskMonitor: React.FC<RiskMonitorProps> = ({ onBack }) => {
           icon={<TrendingDown className="w-6 h-6 text-orange-600" />}
         >
           <div className="space-y-4">
-            {teamMembers.slice(0, 5).map((member, index) => {
+            {teamMembers.slice(0, 5).map((member) => {
               const riskTasks = Math.floor(Math.random() * 8) + 2;
               const riskScore = Math.floor(Math.random() * 40) + 30;
               
@@ -193,7 +203,7 @@ export const RiskMonitor: React.FC<RiskMonitorProps> = ({ onBack }) => {
           <h2 className="text-xl font-semibold text-gray-900">Critical Tasks Requiring Attention</h2>
         </div>
         
-        {criticalTasks.map((task, index) => {
+        {criticalTasks.map((task) => {
           const assignedMember = teamMembers.find(m => m.name === task.assignee);
           
           return (

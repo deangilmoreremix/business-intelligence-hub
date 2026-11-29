@@ -1,29 +1,32 @@
+import { runAIAnalysis } from '../../lib/aiBus';
+import { mock } from '../../lib/mockData';
 import React, { useState } from 'react';
 import { Layers, Target, AlertCircle, TrendingUp, Zap, Clock } from 'lucide-react';
 import { PageWrapper } from '../layout/PageWrapper';
 import { Section } from '../ui/Section';
 import KPICard from '../ui/KPICard';
 import { ModernButton } from '../ui/ModernButton';
+import { AIAnalysisSection } from '../ai/AIAnalysisSection';
 import { AIProcessingIndicator } from '../ui/AIProcessingIndicator';
 import { Avatar } from '../ui/Avatar';
 import { teamMembers } from '../../data/teamMembers';
 
 interface PriorityIntelligenceProps {
-  onBack: () => void;
+  onBack?: () => void;
 }
 
 export const PriorityIntelligence: React.FC<PriorityIntelligenceProps> = ({ onBack }) => {
   const [isOptimizing, setIsOptimizing] = useState(false);
   const [selectedFilter, setSelectedFilter] = useState('all');
 
-  const priorityMetrics = [
+  const priorityMetrics = mock([
     { title: "High Priority Tasks", value: "23", change: -12.5, trend: "up" as const, color: "warning" as const },
     { title: "Optimization Score", value: "87%", change: 15.3, trend: "up" as const, color: "success" as const },
     { title: "Time Saved", value: "4.2h", change: 23.7, trend: "up" as const, color: "success" as const },
     { title: "Task Efficiency", value: "92%", change: 8.9, trend: "up" as const, color: "primary" as const }
-  ];
+  ]);
 
-  const priorityTasks = [
+  const priorityTasks = mock([
     {
       id: 1,
       title: "Follow up with TechCorp - Contract Review",
@@ -54,11 +57,11 @@ export const PriorityIntelligence: React.FC<PriorityIntelligenceProps> = ({ onBa
       estimatedTime: "45m",
       assignee: "Emily Rodriguez"
     }
-  ];
+  ]);
 
   const optimizePriorities = async () => {
     setIsOptimizing(true);
-    await new Promise(resolve => setTimeout(resolve, 3000));
+    await runAIAnalysis('priority-intelligence');
     setIsOptimizing(false);
   };
 
@@ -99,6 +102,14 @@ export const PriorityIntelligence: React.FC<PriorityIntelligenceProps> = ({ onBa
       appTheme="orange"
       headerActions={headerActions}
     >
+      <AIAnalysisSection
+        appId="priority-intelligence"
+        analysisType="task"
+        title="AI Priority Intelligence Analysis"
+        description="Task priority optimization using AI algorithms."
+        className="mb-8"
+      />
+
       <div className="mb-6">
         <AIProcessingIndicator 
           isProcessing={isOptimizing} 
@@ -127,7 +138,7 @@ export const PriorityIntelligence: React.FC<PriorityIntelligenceProps> = ({ onBa
           <h2 className="text-xl font-semibold text-gray-900">AI-Prioritized Task Queue</h2>
         </div>
         
-        {priorityTasks.map((task, index) => {
+        {priorityTasks.map((task) => {
           const assignedMember = teamMembers.find(m => m.name === task.assignee);
           
           return (

@@ -11,11 +11,19 @@ export interface Contact {
   lastName?: string;
   phone?: string;
   company?: string;
-  avatar?: string; // URL
+  avatar?: string; // URL (uploaded photo, else a stock photo)
+  avatarUrl?: string; // uploaded photo only
   avatarSrc?: string; // Alias for avatar for consistency with provided code
   initials?: string;
   status?: 'online' | 'offline' | 'busy' | 'away';
   crmStatus?: 'lead' | 'prospect' | 'customer' | 'inactive';
+  jobTitle?: string;
+  city?: string;
+  linkedinUrl?: string;
+  twitterUrl?: string;
+  website?: string;
+  bio?: string;
+  enrichedAt?: string;
   createdAt?: string;
   updatedAt?: string;
 }
@@ -28,13 +36,44 @@ interface ContactState {
   addContact: (contact: Contact) => void;
   updateContact: (contact: Contact) => void;
   removeContact: (contactId: string) => void;
+  createContact: (input: Partial<Contact> & { firstName: string }) => Promise<Contact | null>;
+  deleteContact: (id: string) => Promise<void>;
   loadContactsFromSupabase: () => Promise<void>;
   syncFromCRM: () => Promise<void>;
   setLoading: (loading: boolean) => void;
   setError: (error: string | null) => void;
 }
 
-export const useContactStore = create<ContactState>((set, get) => ({
+/** Maps a `contacts` table row to the app's Contact shape (shared by the store and the paged hub list). */
+export const rowToContact = (contactRow: Record<string, string | null> & { id: string }, index: number): Contact => {
+  const fullName = `${contactRow.first_name} ${contactRow.last_name}`.trim();
+  return {
+    id: contactRow.id,
+    name: fullName,
+    firstName: contactRow.first_name ?? undefined,
+    lastName: contactRow.last_name ?? undefined,
+    email: contactRow.email ?? '',
+    phone: contactRow.phone ?? undefined,
+    company: contactRow.company ?? undefined,
+    status: 'online', // Default status
+    crmStatus: contactRow.status as Contact['crmStatus'],
+    jobTitle: contactRow.job_title ?? undefined,
+    city: contactRow.city ?? undefined,
+    linkedinUrl: contactRow.linkedin_url ?? undefined,
+    twitterUrl: contactRow.twitter_url ?? undefined,
+    website: contactRow.website ?? undefined,
+    bio: contactRow.bio ?? undefined,
+    enrichedAt: contactRow.enriched_at ?? undefined,
+    avatarUrl: contactRow.avatar_url ?? undefined,
+    avatar: contactRow.avatar_url ?? getAvatarByIndex(index),
+    avatarSrc: contactRow.avatar_url ?? getAvatarByIndex(index),
+    initials: getInitials(fullName),
+    createdAt: contactRow.created_at ?? undefined,
+    updatedAt: contactRow.updated_at ?? undefined
+  };
+};
+
+export const useContactStore = create<ContactState>()((set, get) => ({
   contacts: {},
   isLoading: false,
   error: null,
@@ -54,6 +93,30 @@ export const useContactStore = create<ContactState>((set, get) => ({
     return { contacts: newContacts };
   }),
   
+  createContact: async (input) => {
+    const row = {
+      first_name: input.firstName,
+      last_name: input.lastName ?? '',
+      email: input.email ?? null,
+      phone: input.phone ?? null,
+      company: input.company ?? null,
+      status: input.crmStatus ?? 'lead',
+    };
+    const { data, error } = await supabase.from('bi_contacts').insert(row).select().single();
+    if (error || !data) {
+      set({ error: error?.message ?? 'Failed to create contact' });
+      return null;
+    }
+    await get().loadContactsFromSupabase();
+    return get().contacts[data.id] ?? null;
+  },
+
+  deleteContact: async (id) => {
+    const { error } = await supabase.from('bi_contacts').delete().eq('id', id);
+    if (error) { set({ error: error.message }); return; }
+    get().removeContact(id);
+  },
+
   setLoading: (loading) => set({ isLoading: loading }),
   
   setError: (error) => set({ error }),
@@ -63,7 +126,7 @@ export const useContactStore = create<ContactState>((set, get) => ({
       set({ isLoading: true, error: null });
       
       const { data, error } = await supabase
-        .from('contacts')
+        .from('bi_contacts')
         .select('*')
         .order('created_at', { ascending: false });
       
@@ -73,25 +136,8 @@ export const useContactStore = create<ContactState>((set, get) => ({
       
       const contactsMap: { [key: string]: Contact } = {};
       
-      data?.forEach((contactRow: any, index: number) => {
-        const fullName = `${contactRow.first_name} ${contactRow.last_name}`.trim();
-        
-        contactsMap[contactRow.id] = {
-          id: contactRow.id,
-          name: fullName,
-          firstName: contactRow.first_name,
-          lastName: contactRow.last_name,
-          email: contactRow.email,
-          phone: contactRow.phone,
-          company: contactRow.company,
-          status: 'online', // Default status
-          crmStatus: contactRow.status,
-          avatar: getAvatarByIndex(index),
-          avatarSrc: getAvatarByIndex(index),
-          initials: getInitials(fullName),
-          createdAt: contactRow.created_at,
-          updatedAt: contactRow.updated_at
-        };
+      data?.forEach((contactRow: Record<string, string | null> & { id: string }, index: number) => {
+        contactsMap[contactRow.id] = rowToContact(contactRow, index);
       });
       set({ 
         contacts: contactsMap, 

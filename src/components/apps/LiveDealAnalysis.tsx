@@ -1,14 +1,16 @@
 import React, { useState, useEffect } from 'react';
-import { Brain, Activity, AlertTriangle, TrendingUp, DollarSign, Clock } from 'lucide-react';
+import { mock } from '../../lib/mockData';
+import { Brain, Activity, AlertTriangle, TrendingUp } from 'lucide-react';
 import { PageWrapper } from '../layout/PageWrapper';
 import { Section } from '../ui/Section';
 import KPICard from '../ui/KPICard';
 import { ModernButton } from '../ui/ModernButton';
+import { AIAnalysisSection } from '../ai/AIAnalysisSection';
 import { Avatar } from '../ui/Avatar';
 import { teamMembers } from '../../data/teamMembers';
 
 interface LiveDealAnalysisProps {
-  onBack: () => void;
+  onBack?: () => void;
 }
 
 export const LiveDealAnalysis: React.FC<LiveDealAnalysisProps> = ({ onBack }) => {
@@ -24,14 +26,14 @@ export const LiveDealAnalysis: React.FC<LiveDealAnalysisProps> = ({ onBack }) =>
     }
   }, [isLiveMode]);
 
-  const liveMetrics = [
+  const liveMetrics = mock([
     { title: "Active Deals", value: "147", change: 3, trend: "up" as const, color: "primary" as const },
     { title: "Hot Prospects", value: "23", change: 5, trend: "up" as const, color: "warning" as const },
     { title: "At Risk", value: "8", change: -2, trend: "up" as const, color: "danger" as const },
     { title: "Closed Today", value: "5", change: 12, trend: "up" as const, color: "success" as const }
-  ];
+  ]);
 
-  const liveDeals = [
+  const liveDeals = mock([
     {
       id: 1,
       company: "TechCorp",
@@ -62,7 +64,7 @@ export const LiveDealAnalysis: React.FC<LiveDealAnalysisProps> = ({ onBack }) =>
       status: "cold",
       probability: 45
     }
-  ];
+  ]);
 
   const headerActions = (
     <ModernButton
@@ -88,9 +90,16 @@ export const LiveDealAnalysis: React.FC<LiveDealAnalysisProps> = ({ onBack }) =>
       title="Live Deal Analysis"
       description="Real-time deal intelligence with AI-powered insights"
       onBack={onBack}
-      backgroundGradient="from-cyan-50 via-white to-blue-50"
       headerActions={headerActions}
     >
+      <AIAnalysisSection
+        appId="live-deal-analysis"
+        analysisType="pipeline"
+        title="AI Live Deal Analysis Analysis"
+        description="Real-time deal intelligence with AI-powered insights."
+        className="mb-8"
+      />
+
       {/* Live Status */}
       <div className="mb-6">
         <div className="flex items-center gap-3 p-4 bg-green-50 border border-green-200 rounded-lg">
@@ -124,7 +133,7 @@ export const LiveDealAnalysis: React.FC<LiveDealAnalysisProps> = ({ onBack }) =>
           icon={<Brain className="w-6 h-6 text-cyan-600" />}
         >
           <div className="space-y-4 max-h-96 overflow-y-auto">
-            {liveDeals.map((deal, index) => {
+            {liveDeals.map((deal) => {
               const assignedMember = teamMembers.find(m => m.name === deal.assignee);
               
               return (

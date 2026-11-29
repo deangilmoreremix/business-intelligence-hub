@@ -2,7 +2,7 @@ import {
   BarChart3, TrendingUp, AlertTriangle, Target, Clock, Award, 
   Zap, Brain, Users, DollarSign, MessageSquare, Clock3,
   Shuffle, Mail, Heart, TrendingDown, CheckSquare, Layers,
-  Calendar, Activity, Gauge, PieChart, LineChart, BarChart,
+  Calendar, Activity, Gauge, PieChart, LineChart, 
   Settings, Database, Workflow, Shield, Eye, FileText
 } from 'lucide-react';
 
@@ -304,5 +304,29 @@ export const aiApps: AIApp[] = [
     icon: TrendingUp,
     category: 'Analytics',
     path: '/app/trend-intelligence'
+  },
+  {
+    id: 'contacts-hub',
+    title: 'Advanced Contacts',
+    description: 'Searchable contacts with AI lead scoring, email drafting, duplicate detection and notes.',
+    icon: Users,
+    category: 'Contacts',
+    path: '/app/contacts-hub'
+  },
+  {
+    id: 'dashboard-builder',
+    title: 'Dashboard Builder',
+    description: 'Drag-and-drop dashboards with configurable bar, line, pie and number widgets on your live data.',
+    icon: BarChart3,
+    category: 'Analytics',
+    path: '/app/dashboard-builder'
+  },
+  {
+    id: 'team-members',
+    title: 'Team Members',
+    description: 'Upload and manage the photos of your team shown across the app.',
+    icon: Users,
+    category: 'Contacts',
+    path: '/app/team-members'
   }
 ];

@@ -1,35 +1,37 @@
 import React, { useState } from 'react';
+import { mock } from '../../lib/mockData';
 import { Clock3, MessageSquare, TrendingUp, AlertCircle, Zap, Mail } from 'lucide-react';
 import { PageWrapper } from '../layout/PageWrapper';
 import { Section } from '../ui/Section';
 import KPICard from '../ui/KPICard';
 import { ModernButton } from '../ui/ModernButton';
+import { AIAnalysisSection } from '../ai/AIAnalysisSection';
 import { Avatar } from '../ui/Avatar';
 import { teamMembers } from '../../data/teamMembers';
 
 interface ResponseIntelligenceProps {
-  onBack: () => void;
+  onBack?: () => void;
 }
 
 export const ResponseIntelligence: React.FC<ResponseIntelligenceProps> = ({ onBack }) => {
   const [timeRange, setTimeRange] = useState('7d');
   const [channelFilter, setChannelFilter] = useState('all');
 
-  const responseMetrics = [
+  const responseMetrics = mock([
     { title: "Avg Response Time", value: "2.3h", change: -15.2, trend: "up" as const, color: "success" as const },
     { title: "Response Rate", value: "87%", change: 8.4, trend: "up" as const, color: "primary" as const },
     { title: "First Touch Speed", value: "12m", change: -25.7, trend: "up" as const, color: "success" as const },
     { title: "Resolution Time", value: "4.2h", change: -12.1, trend: "up" as const, color: "primary" as const }
-  ];
+  ]);
 
-  const channelData = [
+  const channelData = mock([
     { channel: "Email", avgTime: "1.8h", volume: 247, rate: 92, trend: "improving" },
     { channel: "Phone", avgTime: "0.5h", volume: 156, rate: 89, trend: "stable" },
     { channel: "Chat", avgTime: "3m", volume: 89, rate: 94, trend: "improving" },
     { channel: "Social", avgTime: "2.1h", volume: 34, rate: 78, trend: "declining" }
-  ];
+  ]);
 
-  const responseAlerts = [
+  const responseAlerts = mock([
     {
       id: 1,
       type: "urgent",
@@ -54,7 +56,7 @@ export const ResponseIntelligence: React.FC<ResponseIntelligenceProps> = ({ onBa
       count: 0,
       priority: "low"
     }
-  ];
+  ]);
 
   const headerActions = (
     <>
@@ -104,9 +106,16 @@ export const ResponseIntelligence: React.FC<ResponseIntelligenceProps> = ({ onBa
       title="Response Intelligence"
       description="Track and optimize response times across all communication channels"
       onBack={onBack}
-      backgroundGradient="from-teal-50 via-white to-cyan-50"
       headerActions={headerActions}
     >
+      <AIAnalysisSection
+        appId="response-intelligence"
+        analysisType="communication"
+        title="AI Response Intelligence Analysis"
+        description="Track and optimize response times across all communication channels."
+        className="mb-8"
+      />
+
       {/* Key Metrics */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
         {responseMetrics.map((metric, index) => (
@@ -217,7 +226,7 @@ export const ResponseIntelligence: React.FC<ResponseIntelligenceProps> = ({ onBa
           icon={<TrendingUp className="w-6 h-6 text-cyan-600" />}
         >
           <div className="space-y-4">
-            {teamMembers.slice(0, 5).map((member, index) => {
+            {teamMembers.slice(0, 5).map((member) => {
               const avgTime = Math.floor(Math.random() * 120) + 30; // 30-150 minutes
               const responseRate = Math.floor(Math.random() * 20) + 80; // 80-100%
               

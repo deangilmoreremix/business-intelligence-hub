@@ -32,7 +32,7 @@ export interface AIAnalyticsMetrics {
 
 class AIAnalyticsEngine {
   private config: AIAnalyticsConfig = {
-    defaultProvider: 'gpt-5',
+    defaultProvider: 'openai-deep',
     enableBatchAnalysis: true,
     maxConcurrentAnalyses: 3,
     cacheResults: true,
@@ -149,7 +149,7 @@ class AIAnalyticsEngine {
   /**
    * Schedule automatic analysis based on data changes
    */
-  setupAutoAnalysis(appIds: string[], provider: AIProvider = 'gemini') {
+  setupAutoAnalysis(appIds: string[], provider: AIProvider = 'openai-fast') {
     if (!this.config.autoAnalyzeOnDataChange) {
       return;
     }
@@ -158,15 +158,15 @@ class AIAnalyticsEngine {
     const subscription = supabase
       .channel('ai_auto_analysis')
       .on('postgres_changes', 
-        { event: '*', schema: 'public', table: 'deals' },
-        async (payload) => {
+        { event: '*', schema: 'public', table: 'bi_deals' },
+        async () => {
           console.log('Deals data changed, triggering auto-analysis');
           await this.triggerAutoAnalysis(appIds, provider);
         }
       )
       .on('postgres_changes',
-        { event: '*', schema: 'public', table: 'contacts' },
-        async (payload) => {
+        { event: '*', schema: 'public', table: 'bi_contacts' },
+        async () => {
           console.log('Contacts data changed, triggering auto-analysis');
           await this.triggerAutoAnalysis(appIds, provider);
         }
@@ -183,7 +183,7 @@ class AIAnalyticsEngine {
    */
   async getBusinessOptimizationPlan(
     customerId?: string,
-    provider: AIProvider = 'gpt-5'
+    provider: AIProvider = 'openai-deep'
   ): Promise<{
     overallScore: number;
     priorityActions: string[];
@@ -291,8 +291,8 @@ class AIAnalyticsEngine {
   private async getCRMDataForAnalysis() {
     try {
       const [dealsResponse, contactsResponse, communicationsResponse] = await Promise.all([
-        supabase.from('deals').select('*').limit(100),
-        supabase.from('contacts').select('*').limit(100),
+        supabase.from('bi_deals').select('*').limit(100),
+        supabase.from('bi_contacts').select('*').limit(100),
         supabase.from('communications').select('*').limit(50)
       ]);
 
@@ -454,7 +454,7 @@ class AIAnalyticsEngine {
 
   private getDefaultOptimizationPlan() {
     return {
-      overallScore: 75,
+      overallScore: 0,
       priorityActions: [
         'Connect to SmartCRM for real data analysis',
         'Configure AI providers for analysis',
@@ -467,7 +467,7 @@ class AIAnalyticsEngine {
       ],
       strategicInitiatives: [
         'Implement predictive analytics',
-        'Develop custom AI models',
+        'Review AI insights for each app',
         'Create automated workflows'
       ],
       expectedROI: 'Configure data sources for ROI estimation'

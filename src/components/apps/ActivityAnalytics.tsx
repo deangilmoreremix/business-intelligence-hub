@@ -1,4 +1,7 @@
 import React, { useState } from 'react';
+import { mock } from '../../lib/mockData';
+import { MovableSections } from '../movable/MovableSections';
+import { usePageArrange } from '../movable/usePageArrange';
 import { ArrowLeft, MessageSquare, Phone, Mail, Video, Calendar, TrendingUp } from 'lucide-react';
 import { ModernButton } from '../ui/ModernButton';
 import { GlassCard } from '../ui/GlassCard';
@@ -8,42 +11,42 @@ import { teamMembers } from '../../data/teamMembers';
 import { AIAnalysisSection } from '../ai/AIAnalysisSection';
 
 interface ActivityAnalyticsProps {
-  onBack: () => void;
+  onBack?: () => void;
 }
 
 export const ActivityAnalytics: React.FC<ActivityAnalyticsProps> = ({ onBack }) => {
-  const [selectedChannel, setSelectedChannel] = useState('all');
+  const arrange = usePageArrange();
   const [timeRange, setTimeRange] = useState('7d');
 
-  const activityMetrics = [
+  const activityMetrics = mock([
     { label: "Total Activities", value: "2,847", change: "+12%", trend: "up" as const },
     { label: "Daily Average", value: "142", change: "+8%", trend: "up" as const },
     { label: "Response Rate", value: "78%", change: "+5%", trend: "up" as const },
     { label: "Engagement Score", value: "92", change: "+3", trend: "up" as const }
-  ];
+  ]);
 
-  const channelData = [
+  const channelData = mock([
     { channel: "Email", icon: Mail, count: 1247, rate: 82, trend: "+15%" },
     { channel: "Phone", icon: Phone, count: 689, rate: 74, trend: "+8%" },
     { channel: "Video", icon: Video, count: 234, rate: 91, trend: "+22%" },
     { channel: "Meeting", icon: Calendar, count: 156, rate: 95, trend: "+12%" },
     { channel: "Chat", icon: MessageSquare, count: 521, rate: 67, trend: "+18%" }
-  ];
+  ]);
 
-  const frequencyAnalysis = [
+  const frequencyAnalysis = mock([
     { timeSlot: "9:00 AM", activities: 45, effectiveness: 89 },
     { timeSlot: "11:00 AM", activities: 67, effectiveness: 92 },
     { timeSlot: "2:00 PM", activities: 78, effectiveness: 85 },
     { timeSlot: "4:00 PM", activities: 56, effectiveness: 88 },
     { timeSlot: "6:00 PM", activities: 23, effectiveness: 76 }
-  ];
+  ]);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-indigo-50 p-6">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="flex items-center gap-4 mb-8">
-          <ModernButton variant="ghost" onClick={onBack} className="p-2">
+          <ModernButton variant="ghost" onClick={onBack} className="p-2" ariaLabel="Back">
             <ArrowLeft className="w-5 h-5" />
           </ModernButton>
           <div className="flex-1">
@@ -61,7 +64,10 @@ export const ActivityAnalytics: React.FC<ActivityAnalyticsProps> = ({ onBack }) 
               <option value="90d">Last 90 days</option>
             </select>
           </div>
-        </div>
+        {arrange.button}
+          </div>
+
+        <MovableSections pageKey={arrange.pageKey} arranging={arrange.arranging}>
 
         {/* AI Analysis Section */}
         <AIAnalysisSection
@@ -70,7 +76,7 @@ export const ActivityAnalytics: React.FC<ActivityAnalyticsProps> = ({ onBack }) 
           title="AI Activity Intelligence"
           description="AI-powered analysis of communication patterns and optimization opportunities"
           className="mb-8"
-          defaultProvider="gemini"
+          defaultProvider="openai-fast"
         />
 
         {/* Key Metrics */}
@@ -189,7 +195,7 @@ export const ActivityAnalytics: React.FC<ActivityAnalyticsProps> = ({ onBack }) 
                 <div key={member.id} className="p-4 border border-gray-200 rounded-lg hover:shadow-md transition-shadow">
                   <div className="flex items-center gap-3 mb-3">
                     <Avatar 
-                      name={member.name} 
+                      alt={member.name} fallback={member.name} 
                       status={member.status}
                       size="md"
                     />
@@ -260,7 +266,8 @@ export const ActivityAnalytics: React.FC<ActivityAnalyticsProps> = ({ onBack }) 
             </div>
           </div>
         </GlassCard>
-      </div>
+      </MovableSections>
+        </div>
     </div>
   );
 };

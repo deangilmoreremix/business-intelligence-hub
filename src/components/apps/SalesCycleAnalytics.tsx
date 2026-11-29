@@ -1,32 +1,37 @@
 import React, { useState } from 'react';
+import { mock } from '../../lib/mockData';
+import { MovableSections } from '../movable/MovableSections';
+import { usePageArrange } from '../movable/usePageArrange';
 import { ArrowLeft, Clock, TrendingUp, Users, Calendar, Zap } from 'lucide-react';
 import { ModernButton } from '../ui/ModernButton';
+import { AIAnalysisSection } from '../ai/AIAnalysisSection';
 import { GlassCard } from '../ui/GlassCard';
 import { AIChart } from '../AIChart';
 import { Avatar } from '../ui/Avatar';
 import { teamMembers } from '../../data/teamMembers';
 
 interface SalesCycleAnalyticsProps {
-  onBack: () => void;
+  onBack?: () => void;
 }
 
 export const SalesCycleAnalytics: React.FC<SalesCycleAnalyticsProps> = ({ onBack }) => {
+  const arrange = usePageArrange();
   const [selectedSegment, setSelectedSegment] = useState('all');
   const [timeRange, setTimeRange] = useState('90d');
 
-  const cycleMetrics = [
+  const cycleMetrics = mock([
     { label: "Average Cycle Time", value: "28.5 days", change: "-3.2 days", trend: "up" as const },
     { label: "Fastest Cycle Time", value: "8 days", change: "-1 day", trend: "up" as const },
     { label: "Longest Cycle Time", value: "89 days", change: "+5 days", trend: "down" as const },
     { label: "Cycle Efficiency", value: "76%", change: "+4%", trend: "up" as const }
-  ];
+  ]);
 
-  const stageAnalysis = [
+  const stageAnalysis = mock([
     { stage: "Lead to Qualified", avgDays: 5.2, benchmark: 7, efficiency: 126 },
     { stage: "Qualified to Proposal", avgDays: 8.7, benchmark: 10, efficiency: 115 },
     { stage: "Proposal to Negotiation", avgDays: 12.3, benchmark: 14, efficiency: 114 },
     { stage: "Negotiation to Close", avgDays: 6.8, benchmark: 9, efficiency: 132 },
-  ];
+  ]);
 
   const segmentData = {
     enterprise: { avgCycle: "45.2 days", deals: 23, efficiency: "68%" },
@@ -39,7 +44,7 @@ export const SalesCycleAnalytics: React.FC<SalesCycleAnalyticsProps> = ({ onBack
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="flex items-center gap-4 mb-8">
-          <ModernButton variant="ghost" onClick={onBack} className="p-2">
+          <ModernButton variant="ghost" onClick={onBack} className="p-2" ariaLabel="Back">
             <ArrowLeft className="w-5 h-5" />
           </ModernButton>
           <div className="flex-1">
@@ -57,7 +62,18 @@ export const SalesCycleAnalytics: React.FC<SalesCycleAnalyticsProps> = ({ onBack
               <option value="12m">Last 12 months</option>
             </select>
           </div>
-        </div>
+        {arrange.button}
+          </div>
+
+        <MovableSections pageKey={arrange.pageKey} arranging={arrange.arranging}>
+        <AIAnalysisSection
+          appId="sales-cycle-analytics"
+          analysisType="pipeline"
+          title="AI Sales Cycle Analytics Analysis"
+          description="Track and optimize your sales cycle with advanced analytics."
+          className="mb-8"
+        />
+
 
         {/* Key Metrics */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
@@ -186,7 +202,7 @@ export const SalesCycleAnalytics: React.FC<SalesCycleAnalyticsProps> = ({ onBack
             </div>
             
             <div className="space-y-4">
-              {teamMembers.map((member, index) => {
+              {teamMembers.map((member) => {
                 const cycleTime = Math.floor(Math.random() * 20) + 15;
                 const deals = Math.floor(Math.random() * 15) + 5;
                 
@@ -194,7 +210,7 @@ export const SalesCycleAnalytics: React.FC<SalesCycleAnalyticsProps> = ({ onBack
                   <div key={member.id} className="flex items-center justify-between p-3 border border-gray-200 rounded-lg">
                     <div className="flex items-center gap-3">
                       <Avatar 
-                        name={member.name} 
+                        alt={member.name} fallback={member.name} 
                         status={member.status}
                         size="md"
                       />
@@ -256,7 +272,8 @@ export const SalesCycleAnalytics: React.FC<SalesCycleAnalyticsProps> = ({ onBack
             </div>
           </div>
         </GlassCard>
-      </div>
+      </MovableSections>
+        </div>
     </div>
   );
 };

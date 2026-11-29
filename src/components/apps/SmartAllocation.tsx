@@ -1,27 +1,30 @@
+import { runAIAnalysis } from '../../lib/aiBus';
+import { mock } from '../../lib/mockData';
 import React, { useState } from 'react';
-import { Calendar, Users, Target, TrendingUp, Zap, BarChart3 } from 'lucide-react';
+import { Calendar, Users, Target, Zap, BarChart3 } from 'lucide-react';
 import { PageWrapper } from '../layout/PageWrapper';
 import { Section } from '../ui/Section';
 import KPICard from '../ui/KPICard';
 import { ModernButton } from '../ui/ModernButton';
+import { AIAnalysisSection } from '../ai/AIAnalysisSection';
 import { Avatar } from '../ui/Avatar';
 import { AIProcessingIndicator } from '../ui/AIProcessingIndicator';
 import { teamMembers } from '../../data/teamMembers';
 
 interface SmartAllocationProps {
-  onBack: () => void;
+  onBack?: () => void;
 }
 
 export const SmartAllocation: React.FC<SmartAllocationProps> = ({ onBack }) => {
   const [isOptimizing, setIsOptimizing] = useState(false);
   const [selectedView, setSelectedView] = useState('team');
 
-  const allocationMetrics = [
+  const allocationMetrics = mock([
     { title: "Utilization Rate", value: "87%", change: 12.3, trend: "up" as const, color: "success" as const },
     { title: "Efficiency Score", value: "92%", change: 8.7, trend: "up" as const, color: "primary" as const },
     { title: "Optimal Matches", value: "156", change: 23.4, trend: "up" as const, color: "success" as const },
     { title: "Resource Balance", value: "94%", change: 15.6, trend: "up" as const, color: "success" as const }
-  ];
+  ]);
 
   const teamAllocation = teamMembers.map(member => ({
     ...member,
@@ -31,7 +34,7 @@ export const SmartAllocation: React.FC<SmartAllocationProps> = ({ onBack }) => {
     capacity: Math.floor(Math.random() * 20) + 20
   }));
 
-  const projectAllocations = [
+  const projectAllocations = mock([
     {
       project: "Enterprise Client Onboarding",
       priority: "High",
@@ -56,11 +59,11 @@ export const SmartAllocation: React.FC<SmartAllocationProps> = ({ onBack }) => {
       completion: 23,
       deadline: "This month"
     }
-  ];
+  ]);
 
   const optimizeAllocation = async () => {
     setIsOptimizing(true);
-    await new Promise(resolve => setTimeout(resolve, 3000));
+    await runAIAnalysis('smart-allocation');
     setIsOptimizing(false);
   };
 
@@ -110,6 +113,14 @@ export const SmartAllocation: React.FC<SmartAllocationProps> = ({ onBack }) => {
       appTheme="teal"
       headerActions={headerActions}
     >
+      <AIAnalysisSection
+        appId="smart-allocation"
+        analysisType="task"
+        title="AI Smart Allocation Analysis"
+        description="AI-driven resource allocation and optimization."
+        className="mb-8"
+      />
+
       <div className="mb-6">
         <AIProcessingIndicator 
           isProcessing={isOptimizing} 
@@ -139,7 +150,7 @@ export const SmartAllocation: React.FC<SmartAllocationProps> = ({ onBack }) => {
           icon={<Users className="w-6 h-6 text-teal-600" />}
         >
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            {teamAllocation.map((member, index) => (
+            {teamAllocation.map((member) => (
               <div key={member.id} className="p-4 border border-gray-200 rounded-lg">
                 <div className="flex items-start gap-3 mb-4">
                   <Avatar 
